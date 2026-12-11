@@ -1,6 +1,6 @@
 {
   "name": "ez-fingerprint",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-config WebAuthn/Passkey SDK for physical biometric fingerprint authentication (Touch ID, Windows Hello, Android Biometrics) in under 10 lines of code.",
   "keywords": [
     "webauthn",
