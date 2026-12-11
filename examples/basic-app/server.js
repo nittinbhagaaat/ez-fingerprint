@@ -7,7 +7,12 @@ import { fingerprintMiddleware } from '../../dist/server.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT ?? 4000);
-const ORIGIN = process.env.ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? `http://localhost:${PORT}`;
+const RAW_ORIGIN =
+  process.env.ORIGIN ??
+  process.env.RENDER_EXTERNAL_URL ??
+  (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : undefined) ??
+  `http://localhost:${PORT}`;
+const ORIGIN = new URL(RAW_ORIGIN).origin;
 const RP_ID = process.env.RP_ID ?? new URL(ORIGIN).hostname;
 
 /**
