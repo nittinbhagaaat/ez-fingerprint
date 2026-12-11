@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ez-fingerprint — Zero-Config Physical Biometric Auth for Web</title>
+    <meta
+      name="description"
+      content="Zero-config TypeScript SDK and Express middleware for physical biometric fingerprint authentication (Touch ID, Windows Hello, Android Biometrics) via WebAuthn/Passkeys."
+    />
+    <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+    <link rel="apple-touch-icon" href="./assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,400..700;1,400..700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* Primary */
+        --color-primary-50: #f0f8fe;
+        --color-primary-100: #e2f1fd;
+        --color-primary-200: #bbddfb;
+        --color-primary-300: #79c0ff;
+        --color-primary-400: #3da5ff;
+        --color-primary-500: #0088ff;
+        --color-primary-600: #0072d6;
+        --color-primary-700: #005cad;
+        --color-primary-800: #004785;
+        --color-primary-900: #08365e;
+        --color-primary-950: #05233d;
+
+        /* Secondary */
+        --color-secondary-50: #f2f6fd;
+        --color-secondary-100: #e4edfb;
+        --color-secondary-200: #c0d6f6;
+        --color-secondary-300: #8fb8f5;
+        --color-secondary-400: #498df3;
+        --color-secondary-500: #1f6feb;
+        --color-secondary-600: #1259c5;
+        --color-secondary-700: #0e489f;
+        --color-secondary-800: #0b377a;
+        --color-secondary-900: #0f2c57;
+        --color-secondary-950: #0a1c39;
+
+        /* Accent */
+        --color-accent-50: #f1f7fe;
+        --color-accent-100: #e2effd;
+        --color-accent-200: #bcdafb;
+        --color-accent-300: #80bcfe;
+        --color-accent-400: #3d9bff;
+        --color-accent-500: #027bfd;
+        --color-accent-600: #0268d5;
+        --color-accent-700: #0154ac;
+        --color-accent-800: #014084;
+        --color-accent-900: #08325e;
+        --color-accent-950: #05203d;
+
+        /* Neutral */
+        --color-neutral-50: #f0f6fc;
+        --color-neutral-100: #e7f0f9;
+        --color-neutral-200: #c6dbf1;
+        --color-neutral-300: #99c2eb;
+        --color-neutral-400: #5a9ee2;
+        --color-neutral-500: #2a80d5;
+        --color-neutral-600: #246bb3;
+        --color-neutral-700: #1d5791;
+        --color-neutral-800: #16426f;
+        --color-neutral-900: #163350;
+        --color-neutral-950: #0e2134;
+
+        /* Semantic */
+        --color-success: #22c55e;
+        --color-warning: #f59e0b;
+        --color-error: #ef4444;
+
+        /* Typography */
+        --font-sans: 'Mona Sans', 'Mona Sans VF', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          sans-serif;
+        --font-display: 'Mona Sans VF', 'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+        --font-size-xs: 0.75rem;
+        --font-size-sm: 0.813rem;
+        --font-size-base: 0.875rem;
+        --font-size-lg: 0.938rem;
+        --font-size-xl: 1rem;
+        --font-size-2xl: 1.25rem;
+        --font-size-3xl: 1.375rem;
+        --font-size-4xl: 1.5rem;
+
+        --font-weight-normal: 400;
+        --font-weight-medium: 500;
+        --font-weight-semibold: 600;
+
+        /* Spacing */
+        --spacing-0: 0;
+        --spacing-1: 0.125rem;
+        --spacing-2: 0.375rem;
+        --spacing-3: 0.75rem;
+        --spacing-4: 1rem;
+        --spacing-6: 1.5rem;
+        --spacing-12: 3rem;
+
+        /* Border Radius */
+        --radius-none: 0;
+        --radius-sm: 0.375rem;
+        --radius-md: 1.25rem;
+        --radius-lg: 50%;
+        --radius-xl: 0.75rem;
+        --radius-2xl: 1rem;
+        --radius-full: 9999px;
+
+        /* Shadows */
+        --shadow-sm: rgba(255, 255, 255, 0.15) 0px 0px 0px 1px;
+        --shadow-md: rgba(1, 4, 9, 0.6) 0px 1px 1px 0px, rgba(1, 4, 9, 0.6) 0px 1px 3px 0px;
+        --shadow-lg: rgb(61, 68, 77) 0px -1px 0px 0px inset;
+        --shadow-xl: rgba(61, 68, 77, 0.7) 0px -1px 0px 0px inset;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: var(--spacing-0);
+        font-family: var(--font-sans);
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-normal);
+        line-height: 1.6;
+        color: var(--color-neutral-50);
+        background: var(--color-secondary-950);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--color-primary-300);
+        text-decoration: none;
+      }
+
+      a:hover {
+        color: var(--color-primary-200);
+      }
+
+      code,
+      pre {
+        font-family: var(--font-mono);
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 var(--spacing-6);
+      }
+
+      /* Top Navigation */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        backdrop-filter: blur(12px);
+        background: rgba(10, 28, 57, 0.82);
+        box-shadow: var(--shadow-xl);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-4);
+        min-height: 64px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-3);
+        color: var(--color-neutral-50);
+        font-family: var(--font-display);
+        font-weight: var(--font-weight-semibold);
+        font-size: var(--font-size-xl);
+        letter-spacing: -0.01em;
+      }
+
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius-sm);
+        display: block;
+      }
+
+      .version-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: var(--spacing-1) var(--spacing-2);
+        font-family: var(--font-mono);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-medium);
+        color: var(--color-primary-300);
+        background: var(--color-primary-950);
+        border-radius: var(--radius-full);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-6);
+      }
+
+      .nav-links a.text-link {
+        color: var(--color-neutral-200);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+      }
+
+      .nav-links a.text-link:hover {
+        color: var(--color-neutral-50);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-2);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-2);
+        padding: var(--spacing-2) var(--spacing-4);
+        border-radius: var(--radius-sm);
+        border: none;
+        font-family: var(--font-sans);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-semibold);
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn-primary {
+        background: var(--color-secondary-500);
+        color: var(--color-neutral-50);
+        box-shadow: var(--shadow-md);
+      }
+
+      .btn-primary:hover {
+        background: var(--color-primary-500);
+        color: var(--color-neutral-50);
+      }
+
+      .btn-secondary {
+        background: var(--color-neutral-950);
+        color: var(--color-neutral-100);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-secondary:hover {
+        background: var(--color-neutral-900);
+        color: var(--color-neutral-50);
+      }
+
+      .btn-sm {
+        padding: 0.35rem 0.65rem;
+        font-size: var(--font-size-xs);
+      }
+
+      /* Hero */
+      .hero {
+        padding: var(--spacing-12) 0 var(--spacing-12);
+        text-align: center;
+      }
+
+      .hero-logo-wrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: var(--spacing-4);
+      }
+
+      .hero-logo-wrap img {
+        width: 72px;
+        height: 72px;
+        border-radius: var(--radius-2xl);
+        box-shadow: var(--shadow-md), 0 0 0 1px rgba(121, 192, 255, 0.25);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-2);
+        padding: 0.3rem 0.75rem;
+        margin-bottom: var(--spacing-4);
+        border-radius: var(--radius-full);
+        background: rgba(5, 35, 61, 0.9);
+        color: var(--color-primary-300);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-semibold);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .eyebrow-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: var(--radius-lg);
+        background: var(--color-success);
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+      }
+
+      .hero h1 {
+        margin: 0 auto var(--spacing-4);
+        max-width: 760px;
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 4vw, 2.75rem);
+        font-weight: var(--font-weight-semibold);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        color: var(--color-primary-50);
+      }
+
+      .hero h1 span {
+        color: var(--color-primary-300);
+      }
+
+      .hero-subtitle {
+        margin: 0 auto var(--spacing-6);
+        max-width: 650px;
+        font-size: var(--font-size-lg);
+        color: var(--color-neutral-200);
+      }
+
+      /* Install + Direct npm link copy bars */
+      .copy-panel {
+        max-width: 660px;
+        margin: 0 auto var(--spacing-6);
+        display: grid;
+        gap: var(--spacing-3);
+      }
+
+      .copy-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-3);
+        padding: var(--spacing-2) var(--spacing-3) var(--spacing-2) var(--spacing-4);
+        background: var(--color-accent-950);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-sm), var(--shadow-md);
+      }
+
+      .copy-bar-left {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-3);
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .copy-tag {
+        flex-shrink: 0;
+        padding: var(--spacing-1) var(--spacing-2);
+        border-radius: var(--radius-sm);
+        background: var(--color-neutral-900);
+        color: var(--color-neutral-300);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-semibold);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .copy-text {
+        font-family: var(--font-mono);
+        font-size: var(--font-size-sm);
+        color: var(--color-primary-100);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .copy-btn.copied {
+        background: rgba(34, 197, 94, 0.16);
+        color: var(--color-success);
+        box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+      }
+
+      .hero-cta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-3);
+        margin-bottom: var(--spacing-6);
+      }
+
+      .meta-strip {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--spacing-2);
+      }
+
+      .meta-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-2);
+        padding: 0.35rem 0.75rem;
+        background: var(--color-neutral-950);
+        color: var(--color-neutral-200);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-medium);
+        border-radius: var(--radius-full);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .meta-chip strong {
+        color: var(--color-primary-300);
+        font-weight: var(--font-weight-semibold);
+      }
+
+      /* Sections */
+      section.block {
+        padding: var(--spacing-12) 0;
+        border-top: 1px solid rgba(153, 194, 235, 0.12);
+      }
+
+      .section-head {
+        margin-bottom: var(--spacing-6);
+      }
+
+      .section-head h2 {
+        margin: 0 0 var(--spacing-2);
+        font-family: var(--font-display);
+        font-size: var(--font-size-4xl);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-primary-50);
+        letter-spacing: -0.015em;
+      }
+
+      .section-head p {
+        margin: 0;
+        max-width: 640px;
+        font-size: var(--font-size-lg);
+        color: var(--color-neutral-300);
+      }
+
+      /* Feature Cards */
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-4);
+      }
+
+      .card {
+        background: var(--color-neutral-950);
+        border-radius: var(--radius-xl);
+        padding: var(--spacing-6);
+        box-shadow: var(--shadow-sm), var(--shadow-md);
+      }
+
+      .feature-icon {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-sm);
+        background: var(--color-primary-950);
+        color: var(--color-primary-300);
+        margin-bottom: var(--spacing-3);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .card h3 {
+        margin: 0 0 var(--spacing-2);
+        font-family: var(--font-display);
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-neutral-50);
+      }
+
+      .card p {
+        margin: 0;
+        font-size: var(--font-size-base);
+        color: var(--color-neutral-300);
+      }
+
+      .inline-code {
+        padding: 0.1rem 0.35rem;
+        border-radius: var(--radius-sm);
+        background: var(--color-accent-950);
+        color: var(--color-primary-200);
+        font-size: var(--font-size-xs);
+        box-shadow: var(--shadow-sm);
+      }
+
+      /* Code Showcase */
+      .code-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--spacing-4);
+      }
+
+      .code-card {
+        background: var(--color-accent-950);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm), var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .code-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-2);
+        padding: var(--spacing-3) var(--spacing-4);
+        background: var(--color-primary-950);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .code-card-title {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-2);
+        font-family: var(--font-mono);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-primary-200);
+      }
+
+      .code-card pre {
+        margin: 0;
+        padding: var(--spacing-4);
+        overflow-x: auto;
+        font-size: var(--font-size-xs);
+        line-height: 1.65;
+        color: var(--color-neutral-100);
+      }
+
+      /* API & Specs Grid */
+      .api-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--spacing-4);
+      }
+
+      .api-list {
+        list-style: none;
+        margin: var(--spacing-3) 0 0;
+        padding: 0;
+        display: grid;
+        gap: var(--spacing-3);
+      }
+
+      .api-list li {
+        padding-top: var(--spacing-3);
+        border-top: 1px solid rgba(153, 194, 235, 0.14);
+      }
+
+      .api-list li:first-child {
+        padding-top: 0;
+        border-top: none;
+      }
+
+      .api-sig {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-primary-300);
+        margin-bottom: var(--spacing-1);
+      }
+
+      .api-desc {
+        font-size: var(--font-size-sm);
+        color: var(--color-neutral-300);
+      }
+
+      /* Compatibility / Security Banner */
+      .notice-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-4);
+        margin-top: var(--spacing-4);
+      }
+
+      .notice-card {
+        padding: var(--spacing-4);
+        border-radius: var(--radius-xl);
+        background: var(--color-primary-950);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .notice-label {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-2);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-semibold);
+        margin-bottom: var(--spacing-2);
+      }
+
+      .notice-label.ok {
+        color: var(--color-success);
+      }
+
+      .notice-label.warn {
+        color: var(--color-warning);
+      }
+
+      .notice-label.info {
+        color: var(--color-primary-300);
+      }
+
+      .notice-card p {
+        margin: 0;
+        font-size: var(--font-size-sm);
+        color: var(--color-neutral-200);
+      }
+
+      /* Footer */
+      .site-footer {
+        padding: var(--spacing-6) 0 var(--spacing-12);
+        border-top: 1px solid rgba(153, 194, 235, 0.14);
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-4);
+      }
+
+      .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-3);
+        color: var(--color-neutral-200);
+        font-size: var(--font-size-sm);
+      }
+
+      .footer-brand img {
+        width: 24px;
+        height: 24px;
+        border-radius: var(--radius-sm);
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--spacing-4);
+        font-size: var(--font-size-sm);
+      }
+
+      @media (max-width: 900px) {
+        .feature-grid,
+        .code-grid,
+        .api-grid,
+        .notice-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .nav-links {
+          display: none;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .copy-bar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .copy-btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="#">
+          <img src="./assets/logo.svg" alt="ez-fingerprint logo" width="34" height="34" />
+          <span>ez-fingerprint</span>
+          <span class="version-pill">v1.0.1</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a class="text-link" href="#features">Features</a>
+          <a class="text-link" href="#quickstart">Quick Start</a>
+          <a class="text-link" href="#api">API</a>
+          <a class="text-link" href="#details">Details</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a
+            class="btn btn-secondary"
+            href="https://www.npmjs.com/package/ez-fingerprint"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            npm
+          </a>
+          <a
+            class="btn btn-primary"
+            href="https://github.com/nittinbhagaaat/ez-fingerprint"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-logo-wrap">
+            <img src="./assets/logo.svg" alt="ez-fingerprint biometric emblem" width="72" height="72" />
+          </div>
+
+          <h1>
+            Physical <span>Fingerprint Auth</span> in Under 10 Lines of Code
+          </h1>
+
+          <p class="hero-subtitle">
+            Zero-config TypeScript SDK and Express middleware for Touch ID, Windows Hello, and
+            Android Biometrics. No <code class="inline-code">ArrayBuffer</code>,
+            <code class="inline-code">Uint8Array</code>, or manual FIDO2 challenge boilerplate.
+          </p>
+
+          <!-- Direct Install & Direct npm Link Copy Bars -->
+          <div class="copy-panel">
+            <div class="copy-bar">
+              <div class="copy-bar-left">
+                <span class="copy-tag">Install</span>
+                <code class="copy-text" id="npm-install-text">npm install ez-fingerprint express</code>
+              </div>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm copy-btn"
+                data-copy="npm install ez-fingerprint express"
+                aria-label="Copy npm install command"
+              >
+                Copy Command
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-cta">
+            <a
+              class="btn btn-primary"
+              href="https://www.npmjs.com/package/ez-fingerprint"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View on npm Registry
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/nittinbhagaaat/ez-fingerprint"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Source on GitHub
+            </a>
+            <a class="btn btn-secondary" href="#quickstart">Read 10-Line Guide</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="block" id="features">
+        <div class="container">
+          <div class="section-head">
+            <h2>Built for Developer Ergonomics &amp; FIDO2 Strictness</h2>
+            <p>
+              Backed by <code class="inline-code">@simplewebauthn/browser</code> and
+              <code class="inline-code">@simplewebauthn/server</code> v14 under the hood, with a
+              minimal two-entrypoint public API.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">01</div>
+              <h3>Zero Binary Boilerplate</h3>
+              <p>
+                Automatically handles <code class="inline-code">ArrayBuffer</code>,
+                <code class="inline-code">Uint8Array</code>, and base64url conversion. Public keys
+                are handed to your database as plain JSON-safe strings.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">02</div>
+              <h3>Platform Biometrics Enforced</h3>
+              <p>
+                Locks ceremonies to <code class="inline-code">authenticatorAttachment: 'platform'</code>
+                and <code class="inline-code">userVerification: 'required'</code> to prompt the
+                built-in Touch ID, Windows Hello, or Android sensor.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">03</div>
+              <h3>Drop-In Express Middleware</h3>
+              <p>
+                Mounting <code class="inline-code">fingerprintMiddleware</code> auto-wires
+                <code class="inline-code">/register/start</code>,
+                <code class="inline-code">/register/finish</code>,
+                <code class="inline-code">/login/start</code>, and
+                <code class="inline-code">/login/finish</code>.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">04</div>
+              <h3>TTL Store + Redis Hook</h3>
+              <p>
+                Ships with an in-memory 5-minute TTL challenge store with automatic background
+                cleanup, plus a 3-method <code class="inline-code">challengeStore</code> hook for
+                Redis.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">05</div>
+              <h3>Human-Readable Errors</h3>
+              <p>
+                Translates cryptic WebAuthn DOM exceptions (<code class="inline-code">NotAllowedError</code>,
+                <code class="inline-code">SecurityError</code>,
+                <code class="inline-code">ConstraintError</code>) into clear
+                <code class="inline-code">FingerprintError</code> messages.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">06</div>
+              <h3>Dual ESM, CJS &amp; Standalone</h3>
+              <p>
+                Bundled cleanly with <code class="inline-code">tsup</code> for
+                <code class="inline-code">import</code> and <code class="inline-code">require</code>,
+                full <code class="inline-code">.d.ts</code> types, and direct browser
+                <code class="inline-code">&lt;script type="module"&gt;</code> usage.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Start -->
+      <section class="block" id="quickstart">
+        <div class="container">
+          <div class="section-head">
+            <h2>Quick Start</h2>
+            <p>Two entry points: one Express router on your backend, two calls on your frontend.</p>
+          </div>
+
+          <div class="code-grid">
+            <div class="code-card">
+              <div class="code-card-header">
+                <span class="code-card-title">server.js — ez-fingerprint/server</span>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm copy-btn"
+                  data-copy-target="server-snippet"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre id="server-snippet"><code>import express from 'express';
+import { fingerprintMiddleware } from 'ez-fingerprint/server';
+
+const app = express();
+const users = new Map();
+
+app.use('/api/fingerprint', fingerprintMiddleware({
+  rpName: 'My Awesome App',
+  rpID: 'localhost',
+  origin: 'http://localhost:3000',
+  findUser: (username) =&gt; users.get(username) ?? null,
+  createUser: (username) =&gt; {
+    const user = { id: crypto.randomUUID(), username, credentials: [] };
+    users.set(username, user);
+    return user;
+  },
+  saveCredential: (user, credential) =&gt; user.credentials.push(credential),
+}));
+
+app.listen(3000);</code></pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-card-header">
+                <span class="code-card-title">app.js — ez-fingerprint/client</span>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm copy-btn"
+                  data-copy-target="client-snippet"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre id="client-snippet"><code>import {
+  isFingerprintAvailable,
+  registerFingerprint,
+  loginWithFingerprint,
+} from 'ez-fingerprint/client';
+
+// 1. Check built-in hardware support
+const supported = await isFingerprintAvailable();
+
+// 2. Register user's physical fingerprint
+const reg = await registerFingerprint('alice@example.com');
+
+// 3. Log in with physical fingerprint
+const auth = await loginWithFingerprint('alice@example.com');
+console.log('Verified user:', auth.user);</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- API Summary -->
+      <section class="block" id="api">
+        <div class="container">
+          <div class="section-head">
+            <h2>API Surface</h2>
+            <p>Everything exported by <code class="inline-code">ez-fingerprint/client</code> and <code class="inline-code">ez-fingerprint/server</code>.</p>
+          </div>
+
+          <div class="api-grid">
+            <div class="card">
+              <h3>Client SDK (<code class="inline-code">ez-fingerprint/client</code>)</h3>
+              <ul class="api-list">
+                <li>
+                  <span class="api-sig">isFingerprintAvailable(): Promise&lt;boolean&gt;</span>
+                  <span class="api-desc">
+                    Checks <code class="inline-code">PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()</code>.
+                    SSR-safe (returns <code class="inline-code">false</code> outside browsers).
+                  </span>
+                </li>
+                <li>
+                  <span class="api-sig">registerFingerprint(username, endpointUrl?)</span>
+                  <span class="api-desc">
+                    Triggers the OS biometric registration prompt and completes FIDO2 attestation
+                    against <code class="inline-code">${endpointUrl}/register/start</code> and
+                    <code class="inline-code">/register/finish</code> (defaults to
+                    <code class="inline-code">/api/fingerprint</code>).
+                  </span>
+                </li>
+                <li>
+                  <span class="api-sig">loginWithFingerprint(username, endpointUrl?)</span>
+                  <span class="api-desc">
+                    Triggers the OS biometric verification prompt and verifies the signed assertion
+                    against <code class="inline-code">/login/start</code> and
+                    <code class="inline-code">/login/finish</code>.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>Server Middleware (<code class="inline-code">ez-fingerprint/server</code>)</h3>
+              <ul class="api-list">
+                <li>
+                  <span class="api-sig">rpName, rpID, origin</span>
+                  <span class="api-desc">
+                    Required WebAuthn Relying Party configuration (e.g., <code class="inline-code">rpID: 'example.com'</code>,
+                    <code class="inline-code">origin: 'https://example.com'</code>).
+                  </span>
+                </li>
+                <li>
+                  <span class="api-sig">findUser, saveCredential, createUser?, updateCounter?</span>
+                  <span class="api-desc">
+                    Database hooks to look up users, store JSON-safe base64url public keys,
+                    auto-create users on verified registration, and update signature counters.
+                  </span>
+                </li>
+                <li>
+                  <span class="api-sig">challengeStore?, challengeTTLMs?, onLoginSuccess?</span>
+                  <span class="api-desc">
+                    Plug in Redis for multi-instance deployments, customize challenge TTL (default 5
+                    minutes), and issue JWTs or session cookies on login.
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Details & Compatibility -->
+      <section class="block" id="details">
+        <div class="container">
+          <div class="section-head">
+            <h2>Deployment &amp; Compatibility Details</h2>
+            <p>Key technical requirements before shipping biometric auth to production.</p>
+          </div>
+
+          <div class="notice-grid">
+            <div class="notice-card">
+              <div class="notice-label ok">Hardware Privacy</div>
+              <p>
+                Biometric templates never leave the user's secure enclave. Only public keys and
+                one-time signed challenges are exchanged.
+              </p>
+            </div>
+
+            <div class="notice-card">
+              <div class="notice-label warn">HTTPS Required</div>
+              <p>
+                <code class="inline-code">http://localhost</code> works in local development.
+                Production deployments must serve over <code class="inline-code">https://</code>.
+              </p>
+            </div>
+
+            <div class="notice-card">
+              <div class="notice-label info">Included Example App</div>
+              <p>
+                Clone from GitHub and run
+                <code class="inline-code">node examples/basic-app/server.js</code> to test Touch ID
+                or Windows Hello locally on port <code class="inline-code">3000</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="./assets/logo.svg" alt="ez-fingerprint logo" width="24" height="24" />
+          <span><strong>ez-fingerprint</strong> v1.0.1 • MIT License</span>
+        </div>
+
+        <div class="footer-links">
+          <a
+            href="https://www.npmjs.com/package/ez-fingerprint"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            npm Package
+          </a>
+          <a
+            href="https://github.com/nittinbhagaaat/ez-fingerprint"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub Repository
+          </a>
+          <a
+            href="https://github.com/nittinbhagaaat/ez-fingerprint/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Issues
+          </a>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm copy-btn"
+            data-copy="https://www.npmjs.com/package/ez-fingerprint"
+          >
+            Copy npm Link
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+
+      document.querySelectorAll('.copy-btn').forEach((button) => {
+        const defaultLabel = button.textContent.trim();
+        let resetTimer = null;
+
+        button.addEventListener('click', async () => {
+          const targetId = button.getAttribute('data-copy-target');
+          const text = targetId
+            ? document.getElementById(targetId)?.textContent ?? ''
+            : button.getAttribute('data-copy') ?? '';
+
+          if (!text) return;
+
+          try {
+            await copyTextToClipboard(text.trim());
+            button.classList.add('copied');
+            button.textContent = 'Copied!';
+            if (resetTimer) clearTimeout(resetTimer);
+            resetTimer = setTimeout(() => {
+              button.classList.remove('copied');
+              button.textContent = defaultLabel;
+            }, 1800);
+          } catch {
+            button.textContent = 'Copy failed';
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

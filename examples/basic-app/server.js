@@ -7,7 +7,8 @@ import { fingerprintMiddleware } from '../../dist/server.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT ?? 4000);
-const ORIGIN = `http://localhost:${PORT}`;
+const ORIGIN = process.env.ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? `http://localhost:${PORT}`;
+const RP_ID = process.env.RP_ID ?? new URL(ORIGIN).hostname;
 
 /**
  * Simple in-memory user store for demonstration purposes.
@@ -29,7 +30,7 @@ app.use(
   '/api/fingerprint',
   fingerprintMiddleware({
     rpName: 'EZ Fingerprint Demo',
-    rpID: 'localhost',
+    rpID: RP_ID,
     origin: ORIGIN,
 
     findUser: async (username) => {
@@ -91,5 +92,5 @@ app.get('/api/users', (_req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`EZ Fingerprint demo running at ${ORIGIN}`);
+  console.log(`EZ Fingerprint demo running on port ${PORT} (origin: ${ORIGIN}, rpID: ${RP_ID})`);
 });
