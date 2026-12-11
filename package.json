@@ -17,11 +17,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/ez-fingerprint.git"
+    "url": "git+https://github.com/nittinbhagaaat/ez-fingerprint.git"
   },
-  "homepage": "https://github.com/your-username/ez-fingerprint#readme",
+  "homepage": "https://github.com/nittinbhagaaat/ez-fingerprint#readme",
   "bugs": {
-    "url": "https://github.com/your-username/ez-fingerprint/issues"
+    "url": "https://github.com/nittinbhagaaat/ez-fingerprint/issues"
   },
   "type": "module",
   "exports": {
