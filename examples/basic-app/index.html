@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EZ Fingerprint — Biometric Auth Demo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --success: #10b981;
+        --error: #ef4444;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      }
+
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.5rem;
+      }
+
+      p.subtitle {
+        margin: 0 0 1.5rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        background: rgba(148, 163, 184, 0.15);
+        color: var(--muted);
+      }
+
+      .badge.ready {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+      }
+
+      .badge.unavailable {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--error);
+      }
+
+      label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      input {
+        width: 100%;
+        padding: 0.75rem 0.9rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      input:focus {
+        outline: 2px solid var(--primary);
+        border-color: transparent;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+
+      button {
+        padding: 0.8rem 1rem;
+        border-radius: 10px;
+        border: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, opacity 0.15s ease;
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+      }
+
+      .btn-secondary {
+        background: #334155;
+        color: #fff;
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: #475569;
+      }
+
+      .status {
+        margin-top: 1.25rem;
+        padding: 0.9rem 1rem;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        display: none;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .status.visible {
+        display: block;
+      }
+
+      .status.success {
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        color: #6ee7b7;
+      }
+
+      .status.error {
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Fingerprint Authentication</h1>
+      <p class="subtitle">
+        Sign up and log in with your device's built-in Touch ID, Windows Hello, or Android
+        biometric sensor via WebAuthn.
+      </p>
+
+      <div id="availability-badge" class="badge">Checking biometric hardware...</div>
+
+      <label for="username">Username</label>
+      <input
+        id="username"
+        type="text"
+        placeholder="alice@example.com"
+        autocomplete="username webauthn"
+      />
+
+      <div class="actions">
+        <button id="register-btn" class="btn-primary" type="button">
+          Register Fingerprint
+        </button>
+        <button id="login-btn" class="btn-secondary" type="button">
+          Login with Fingerprint
+        </button>
+      </div>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </main>
+
+    <script type="module">
+      // In a Vite/React/Next.js app:
+      // import { isFingerprintAvailable, registerFingerprint, loginWithFingerprint } from 'ez-fingerprint/client';
+      import {
+        isFingerprintAvailable,
+        registerFingerprint,
+        loginWithFingerprint,
+      } from '/ez-fingerprint/client.js';
+
+      const badge = document.getElementById('availability-badge');
+      const usernameInput = document.getElementById('username');
+      const registerBtn = document.getElementById('register-btn');
+      const loginBtn = document.getElementById('login-btn');
+      const statusBox = document.getElementById('status');
+
+      function showStatus(type, message) {
+        statusBox.className = `status visible ${type}`;
+        statusBox.textContent = message;
+      }
+
+      function setBusy(busy) {
+        registerBtn.disabled = busy;
+        loginBtn.disabled = busy;
+      }
+
+      // Check device hardware support on load
+      const available = await isFingerprintAvailable();
+      if (available) {
+        badge.className = 'badge ready';
+        badge.textContent = 'Biometric scanner ready';
+      } else {
+        badge.className = 'badge unavailable';
+        badge.textContent = 'No built-in biometric scanner detected';
+      }
+
+      registerBtn.addEventListener('click', async () => {
+        const username = usernameInput.value.trim();
+        setBusy(true);
+        try {
+          const result = await registerFingerprint(username, '/api/fingerprint');
+          showStatus(
+            'success',
+            `Registered "${result.user.username}"!\nCredential ID: ${result.credentialId}`
+          );
+        } catch (err) {
+          showStatus('error', err.message || 'Registration failed.');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      loginBtn.addEventListener('click', async () => {
+        const username = usernameInput.value.trim();
+        setBusy(true);
+        try {
+          const result = await loginWithFingerprint(username, '/api/fingerprint');
+          showStatus(
+            'success',
+            `Welcome back, ${result.user.username}!\nVerified at: ${result.loggedInAt}`
+          );
+        } catch (err) {
+          showStatus('error', err.message || 'Login failed.');
+        } finally {
+          setBusy(false);
+        }
+      });
+    </script>
+  </body>
+</html>
